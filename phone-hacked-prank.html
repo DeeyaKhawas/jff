@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phone Hacked (Prank)</title>
+<meta name="claude:search" content="A harmless prank page. Tapping the button fills the screen with meme pop-ups saying your phone is hacked, then reveals that it was a joke. Nothing on the device is accessed.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:inherit}
+html,body{margin:0;height:100%}
+body{background:#080b0f;color:#d9e2ec;font-family:Consolas,"Courier New",monospace;display:grid;place-items:center;overflow:hidden;text-align:center}
+button{font:700 1.1rem system-ui,sans-serif;padding:12px 24px;border:1px solid #d14343;border-radius:4px;background:#8f1d24;color:#fff;cursor:pointer}
+body.scanning{background:#020304}
+body.scanning main{display:none}
+#status{display:none;position:fixed;top:0;left:0;right:0;z-index:10;padding:10px 14px;background:#100b0b;border-bottom:1px solid #a62b31;color:#f07c7c;text-align:left;font-size:.8rem;letter-spacing:.08em}
+#status span{float:right;color:#c7cbd1}
+body.scanning #status{display:block}
+.pop{position:fixed;width:min(340px,calc(100vw - 24px));background:#0b0e12;color:#d9e2ec;border:1px solid #9f3038;border-radius:4px;overflow:hidden;box-shadow:0 12px 36px #000b;font-family:Consolas,"Courier New",monospace;text-align:left}
+.pop b{display:flex;justify-content:space-between;gap:8px;background:#381216;color:#ff737b;padding:9px 12px;font-size:.78rem;letter-spacing:.08em}
+.pop b span{color:#f2c66d;font-size:.68rem}
+.pop p{font-size:.92rem;line-height:1.45;margin:14px 12px}
+.pop .details{margin:0 12px 12px;color:#8f9aa7;font-size:.72rem;line-height:1.5}
+.pop button{display:block;margin:0 12px 12px auto;padding:6px 12px;font-size:.75rem;letter-spacing:.06em}
+#end{position:fixed;inset:0;z-index:999;background:#000;display:none;place-items:center;overflow:hidden}
+#end video{width:100vw;height:100vh;object-fit:contain}
+</style>
+</head>
+<body>
+<main>
+  <h1>🎁 You have 1 surprise</h1>
+  <button id="go">Open surprise</button>
+</main>
+<div id="status">SECURITY MONITOR <span>SIMULATION ONLY - NO DEVICE ACCESS</span></div>
+<div id="end">
+  <video controls autoplay playsinline preload="auto">
+    <source src="vlipsy-laughing-cat-meme-mJWb9AZ6.mp4" type="video/mp4">
+    Your browser does not support video playback.
+  </video>
+</div>
+<script>
+// ===== PUT YOUR GIFS AND SOUNDS HERE =====
+// One line per pop-up. Use file names from the same folder as this page.
+// Leave "" to keep the emoji or the built-in zap.
+const MY_MEDIA=[
+  {gif:"", sound:"dragon-studio-thud-sound-effect-405470.mp3"},
+  {gif:"", sound:"dragon-studio-thud-sound-effect-405470.mp3"},
+  {gif:"", sound:"dragon-studio-thud-sound-effect-405470.mp3"},
+];
+// =========================================
+const alerts=["Unusual network activity detected.","Unverified connection attempt flagged.","Security scan running: review required.","Unknown session request detected.","Connection integrity check in progress.","Access attempt blocked by simulation.","Multiple security events require review."];
+let audio;
+function beep(i){
+  if(!audio)return;
+  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+  o.type=["square","sawtooth","triangle"][i%3];
+  o.frequency.setValueAtTime(i%2?900:200,t);
+  o.frequency.exponentialRampToValueAtTime(i%2?150:1000,t+.3);
+  g.gain.setValueAtTime(.15,t);
+  g.gain.exponentialRampToValueAtTime(.001,t+.3);
+  o.connect(g).connect(audio.destination);
+  o.start(t);o.stop(t+.3);
+}
+function pop(i){
+  const mine=MY_MEDIA[i%MY_MEDIA.length]||{};
+  if(mine.sound)new Audio(mine.sound).play().catch(()=>beep(i));
+  else beep(i);
+  const d=document.createElement("div");
+  d.className="pop";
+  d.innerHTML="<b>SECURITY EVENT <span>SIMULATED</span></b><p></p><div class=\"details\">STATUS: REVIEW REQUIRED<br>DEVICE ACCESS: NONE</div><button>DISMISS</button>";
+  d.querySelector("p").textContent=alerts[i%alerts.length];
+  const popupWidth=Math.min(340,Math.max(0,innerWidth-24));
+  d.style.left=Math.random()*Math.max(0,innerWidth-popupWidth)+"px";
+  d.style.top=Math.random()*Math.max(0,innerHeight-200)+"px";
+  if(mine.gif){
+    const img=new Image();
+    img.src=mine.gif;
+    img.alt="meme";
+    img.style.cssText="max-width:100%;max-height:120px";
+    d.querySelector("div").replaceChildren(img);
+  }
+  d.querySelector("button").onclick=()=>d.remove();
+  document.body.appendChild(d);
+}
+document.getElementById("go").onclick=e=>{
+  e.target.disabled=true;
+  document.body.classList.add("scanning");
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(AC){audio=new AC();audio.resume();}
+  let i=0;
+  const t=setInterval(()=>{
+    pop(i++);
+    if(navigator.vibrate)navigator.vibrate(100);
+    if(i===15){
+      clearInterval(t);
+      setTimeout(()=>{
+        const end=document.getElementById("end");
+        end.style.display="grid";
+        end.querySelector("video").play().catch(error=>console.warn("Video autoplay was blocked:",error));
+      },2500);
+    }
+  },350);
+};
+</script>
+</body>
+</html>
